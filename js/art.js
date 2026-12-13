@@ -102,7 +102,7 @@ A.looks = {
   brotherT: {id:'brotherT', bh:7, lh:5, hair:'#7a5230', top:'#f77622', top2:'#d96218', legs:'#3a4466', shoes:'#3e2731'},
   prof:     {id:'prof',     bh:7, lh:5, hair:'#b9bec8', top:'#733e39', top2:'#5e302c', legs:'#3e2731', shoes:'#181425', glasses:1, bald:1, tie:'#feae34'},
   boy:      {id:'boy',      bh:7, lh:5, hair:'#2e2a2a', top:'#3a3a46', top2:'#2c2c36', legs:'#5a6988', shoes:'#262b44', brow:1},
-  girl:     {id:'girl',     bh:7, lh:5, hair:'#2e2a2a', hair2:'#4a4444', long:2, top:'#e43b44', top2:'#c22e38', coat:1, legs:'#262b44', shoes:'#181425', scarf:'#fee761'},
+  girl:     {id:'girl',     bh:7, lh:5, hair:'#4f3222', hair2:'#6e4a30', long:2, top:'#e43b44', top2:'#c22e38', coat:1, legs:'#262b44', shoes:'#181425', scarf:'#fee761'},
   crush:    {id:'crush',    bh:6, lh:4, hair:'#3a2a20', top:'#3f6fd8', top2:'#3058b8', legs:'#3a4466', shoes:'#181425'},
   k1:       {id:'k1',       bh:6, lh:4, hair:'#b86f50', long:2, top:'#63c74d', top2:'#3e8948', skirt:1, legs:'#3a4466', shoes:'#181425'},
   k2:       {id:'k2',       bh:6, lh:4, hair:'#2e2a2a', top:'#f77622', top2:'#d96218', legs:'#262b44', shoes:'#181425'},
