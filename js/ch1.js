@@ -15,7 +15,7 @@ G.addText({
   'c1.o.gran': ['Strays', 'Найдёныши'],
   'c1.o.for':  ['Forest', 'Лес'],
   'c1.o.home': ['Go home', 'Иди домой'],
-  'c1.mum0': ["Bored? So am I. Come on, let's go and read.", 'Скучно? Мне тоже. Пойдём почитаем.'],
+  'c1.mum0': ["Bored? So am I. Come, let's read.", 'Скучно? Мне тоже. Давай почитаем.'],
   'c1.mumS': ['You run along. I want to finish this chapter.', 'Беги, гуляй. А я дочитаю главу.'],
   'c1.mumL': ['Shh. This is the good part.', 'Тсс. Тут самое интересное.'],
   'c1.dad1': ["Shashlik tonight. Don't go far.", 'Вечером шашлык. Далеко не уходи.'],
@@ -107,7 +107,7 @@ G.scenes.village = {
     m.rect(2,19,5,4,'water'); m.rect(3,18,3,1,'water'); m.rect(3,23,3,1,'water');
     // library
     m.obj('library',15.5,6);
-    m.zone(17,7,2,1,async()=>{ await G.go('library',{x:6,y:7,dir:3}); if(!F().seenLib){ F().seenLib=1; await G.say('c1.lib0'); } });
+    m.zone(17,7,2,1,async()=>{ await G.go('library',{x:6,y:7,dir:3}); if(!F().seenLib){ F().seenLib=1; await G.say('c1.lib0'); const mm=G.ent('mum'); if(mm) G.emote(mm,'dots',900); await G.say('c1.mum0','mum'); } });
     // home, with Dad at the grill in the yard
     m.obj('house',4,11);
     [5,7,8,9,10].forEach(x=>m.obj('fence',x,12,{dy:-4}));
@@ -116,7 +116,6 @@ G.scenes.village = {
     m.obj('mangal',1.5,12,{ id:'mangal', dy:-1 });
     m.obj('banya',0.4,8.4,{ id:'banya', hint:G.followers.some(x=>x.stray), interact:banya });
     STRAYS.forEach((d,i)=>{ if(f['s'+i]) return; m.obj(d[0],d[1],d[2],{ v:d[3], stray:1, si:i, snd:d[4], hint:true, interact:stray }); });
-    if(!f.mumGo) m.npc('mum','mum',6.1,12.1,{});
     m.npc('dad','dad',2.6,12,{ dir:1, interact: async()=>{ await G.say('c1.dad1','dad'); } });
     m.npc('bro','brother',12,13.4,{ solid:false, update:G.wander(150,214,420,234,46), interact: async e=>{ await G.say('c1.bro1','bro'); } });
     // neighbours
@@ -191,9 +190,8 @@ G.scenes.library = {
     [1,2].forEach(x=>m.obj('shelf',x,5,{v:{seed:x+20}}));
     [9,10].forEach(x=>{ const e=m.obj('shelf',x,5,{v:{seed:x+30}}); if(x===9) book(e,3); });
     m.obj('table',5.1,3,{v:{lamp:1},dy:4});
-    // Mum was bored too: she walks here with you, then stays to read
-    { const mm=G.followers.find(e=>e.id==='mum'); if(mm) G.unfollow(mm);
-      m.npc('mum','mum',6,2.75,{ sit:true, interact: async()=>{ await G.say(F().lib?'c1.mumS':'c1.mumL','mum'); } }); }
+    // Mum was bored too: she is already here, reading
+    m.npc('mum','mum',6,2.75,{ sit:true, interact: async()=>{ await G.say(F().lib?'c1.mumS':'c1.mumL','mum'); } });
     m.zone(6,8,1,1,async()=>{ await G.go('village',{x:17.5,y:8,dir:0}); await check(); });
   },
   over(g,cx,cy){ g.fillStyle='rgba(255,220,130,.13)';
@@ -203,7 +201,6 @@ G.scenes.library = {
 G.chapters[0] = { async start(){
   await G.card('c1.card','c1.sub',()=>{ G.load('village'); });
   await G.say(['c1.i1','c1.i2','c1.i3']);
-  const mum=G.ent('mum'); if(mum){ G.emote(mum,'dots',900); await G.say('c1.mum0','mum'); G.flags.mumGo=1; G.follow(mum); }
   G.objective(objText());
 } };
 })();
