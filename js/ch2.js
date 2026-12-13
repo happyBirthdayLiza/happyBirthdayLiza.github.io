@@ -21,7 +21,7 @@ G.addText({
   // the town
   'c2.hi':     ['Hi!', 'Привет!'],
   'c2.t.sch':  ['Your new school. There were complications, like all things in life. But you carried on.', 'Твоя новая школа. Были и сложности, как и во всём в жизни. Но ты шла дальше.'],
-  'c2.t.home': ['Home was an apartment now. No old bathhouse, and nowhere to hide a stray.', 'Теперь домом была квартира. Ни старой баньки, ни места, где спрятать найдёныша.'],
+  'c2.t.home': ['Home was an apartment now. This was a city, and everything was a little more cramped.', 'Теперь домом была квартира. Это был город, и всё здесь было чуть теснее.'],
   'c2.o.sch':  ['School', 'Школа'], 'c2.o.hm': ['Home', 'Дом'], 'c2.o.pk': ['Birches', 'Берёзы'],
   'c2.t.birch':['Birches, just like back home. You missed the village.', 'Берёзы, совсем как дома. Ты скучала по деревне.'],
   'c2.t.all':  ['It was not the village. But little by little, the town became yours too.', 'Это была не деревня. Но понемногу город тоже стал твоим.'],
