@@ -21,7 +21,8 @@ G.addText({
   // the town
   'c2.hi':     ['Hi!', 'Привет!'],
   'c2.t.sch':  ['Your new school. There were complications, like all things in life. But you carried on.', 'Твоя новая школа. Были и сложности, как и во всём в жизни. Но ты шла дальше.'],
-  'c2.t.bun':  ['Dad always made sure you had pocket money. Two bags of chips: one for you, one for your brother.', 'Папа всегда давал тебе карманные деньги. Две пачки чипсов: одну тебе, одну брату.'],
+  'c2.t.home': ['Home was an apartment now. No old bathhouse, and nowhere to hide a stray.', 'Теперь домом была квартира. Ни старой баньки, ни места, где спрятать найдёныша.'],
+  'c2.o.sch':  ['School', 'Школа'], 'c2.o.hm': ['Home', 'Дом'], 'c2.o.pk': ['Birches', 'Берёзы'],
   'c2.t.birch':['Birches, just like back home. You missed the village.', 'Берёзы, совсем как дома. Ты скучала по деревне.'],
   'c2.t.all':  ['It was not the village. But little by little, the town became yours too.', 'Это была не деревня. Но понемногу город тоже стал твоим.'],
   'c2.res':    ['Again and again, until it was right. That stayed with you.', 'Снова и снова, пока не получится. Это осталось с тобой.'],
@@ -57,7 +58,8 @@ const F = () => G.flags;
 function objText(){ const f=F();
   if(f.lesson) return G.T('c2.o.home');
   if(f.res0) return G.T('c2.o.music');
-  return G.T('c2.o.school')+' '+(f.seen||0)+'/3'; }
+  const b=v=>v?'☑ ':'☐ ';
+  return G.T('c2.o.school')+'\n'+b(f.l_sch)+G.T('c2.o.sch')+'   '+b(f.l_home)+G.T('c2.o.hm')+'   '+b(f.l_birch)+G.T('c2.o.pk'); }
 /* three small things that made the town hers */
 const tag = e => (e.look.long?'kidf':'kidm');
 async function looked(k){
@@ -74,19 +76,19 @@ G.scenes.town = {
     [[3,10],[18,10],[26,11]].forEach(p=>m.set(p[0],p[1],'puddle'));
     m.obj('panel',0.3,8,{v:{seed:1}});
     m.obj('school',5.5,8);
-    m.obj('house',13,8,{v:{wall:'#c9b98f',wall2:'#b3a277',trim:'#f4f1e6',crown:'#3f8a6a',roof:'#7d6a60',roof2:'#665449'}});
-    m.obj('panel',17,8,{v:{seed:2,col:'#c2b8a8',col2:'#a89e8e'}});
+    m.obj('panel',12.6,8,{v:{seed:5,col:'#c9c2ae',col2:'#aea792'}});
+    m.obj('panel',17.2,8,{v:{seed:2,col:'#c2b8a8',col2:'#a89e8e'}});
     m.obj('classic',22,8,{v:{col:'#d9cfb4',col2:'#bfb497',seed:4}});
     m.obj('plaque',23.2,8,{dy:-9,z:20});
-    m.obj('kiosk',10.9,8,{ hint:!f.l_bun, interact: async e=>{ if(F().l_bun) return; e.hint=false; AU.sfx('pick'); await G.say('c2.t.bun'); const b=G.ent('bro'); if(b) G.emote(b,'heart',2000); await looked('bun'); } });
-    [16.3,21.2,28].forEach(x=>m.obj('lamp',x,9,{dy:-3}));
+    [11.4,21.6,28].forEach(x=>m.obj('lamp',x,9,{dy:-3}));
     [[0,13],[4,14],[9,13.5],[16,14],[21,13.5],[25,14.5],[29,13],[28.2,7]].forEach((p,i)=>m.obj(i%2?'birchR':'birchA',p[0],p[1]));
     m.obj('bench',12,13,{ hint:!f.l_birch, interact: async e=>{ if(F().l_birch) return; e.hint=false; await G.say('c2.t.birch'); await looked('birch'); } }); m.obj('bench',23,13);
     const kid=async e=>{ await G.say('c2.hi',tag(e)); if(!F().l_sch){ G.ents.forEach(k=>{ if(k.kid) k.hint=false; }); await G.say('c2.t.sch'); await looked('sch'); } };
     m.npc('k1','k1',8.9,9.1,{ solid:false, kid:1, hint:!f.l_sch, interact:kid }); m.npc('k2','k2',7,9.2,{ solid:false, kid:1, dir:2, hint:!f.l_sch, interact:kid });
     m.npc('bro','brotherT',8,12.3,{ solid:false, update:G.wander(40,196,300,204,40), interact: async()=>{ await G.say('c2.bro','bro'); } });
     // home
-    m.zone(15.1,9,.8,.5,async()=>{ const f=F(); if(!f.lesson){ await G.say('c2.home0'); return; }
+    m.zone(14.25,9,.8,.5,async()=>{ const f=F(); if(!f.l_home){ await G.say('c2.t.home'); await looked('home'); return; }
+      if(!f.lesson){ await G.say('c2.home0'); return; }
       await G.go('bhome',{x:7,y:8,dir:3}); if(!f.seenIn){ f.seenIn=1; await G.say('c2.h1'); } G.objective(G.T('c2.o.stool')); });
     // music school
     m.zone(24,9,1,.5,async()=>{ const f=F(); if(!f.res0){ await G.say('c2.ms0'); return; } if(f.lesson){ await G.say('c2.ms9'); return; }
@@ -157,13 +159,13 @@ G.scenes.bhome = {
     m.rect(0,0,14,2,'wallBar'); m.set(7,9,'mat'); m.rect(7,5,3,2,'rug');
     m.obj('win',3,1,{v:{night:1},dx:1,dy:-3}); m.obj('win',9,1,{v:{night:1},dx:1,dy:-3});
     m.obj('bed',0.4,4);
-    m.obj('stove',11.6,3,{ v:{lit:1}, light:40, lightY:10 });
+    m.obj('shelf',11.4,2,{v:{seed:5}}); m.obj('shelf',12.4,2,{v:{seed:8}});
     m.obj('plant',5.2,2,{dy:4});
     m.obj('table',10.9,7,{v:{metro:1}});
     m.obj('stool',8.1,6,{ dy:-4, hint:!f.practiced, interact:practice });
     m.npc('mum','mum',6.6,6.2,{ dir:2 });
     m.npc('dad','dad',10.4,6,{ dir:1, interact: async e=>{ G.emote(e,'dots'); } });
-    m.zone(7,9,1,1,async()=>{ await G.go('town',{x:15.4,y:9.3,dir:0}); G.objective(objText()); });
+    m.zone(7,9,1,1,async()=>{ await G.go('town',{x:14.6,y:9.3,dir:0}); G.objective(objText()); });
     G.tint='rgba(255,170,80,.08)';
   }
 };

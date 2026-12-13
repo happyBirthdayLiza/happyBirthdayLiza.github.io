@@ -12,23 +12,26 @@ G.addText({
   'c1.i3':   ['Well. Almost nothing.', 'Ну… почти нечего.'],
   'c1.obj':  ['A summer day', 'Летний день'],
   'c1.o.lib':  ['Library', 'Библиотека'],
-  'c1.o.gran': ['Grandma', 'Бабушка'],
-  'c1.o.bask': ['Basket to Dad', 'Корзину папе'],
+  'c1.o.gran': ['Strays', 'Найдёныши'],
   'c1.o.for':  ['Forest', 'Лес'],
   'c1.o.home': ['Go home', 'Иди домой'],
   'c1.mum0': ["Bored? So am I. Come on, let's go and read.", 'Скучно? Мне тоже. Пойдём почитаем.'],
   'c1.mumS': ['You run along. I want to finish this chapter.', 'Беги, гуляй. А я дочитаю главу.'],
   'c1.mumL': ['Shh. This is the good part.', 'Тсс. Тут самое интересное.'],
   'c1.dad1': ["Shashlik tonight. Don't go far.", 'Вечером шашлык. Далеко не уходи.'],
-  'c1.dad2': ["From Grandma's garden? Good. Put it down by the fire.", 'С бабушкиного огорода? Хорошо. Ставь к мангалу.'],
   'c1.bro1': ["Bet you can't catch me!", 'Не догонишь!'],
   'c1.gr1':  ["Don't you worry about me. I can manage on my own.", 'Не беспокойся обо мне. Я сама справлюсь.'],
-  'c1.gr2':  ['Grandma always insisted on doing everything herself. The basket is nearly as big as you are.', 'Бабушка всегда всё делала сама и помощи не просила. А корзина почти с тебя ростом.'],
-  'c1.gr3':  ['You pick it up anyway.', 'Ты всё равно её берёшь.'],
-  'c1.gr4':  ['Well… all right. Take it to your father, by the fire. Thank you.', 'Ну… ладно. Отнеси папе, к мангалу. Спасибо тебе.'],
-  'c1.gr5':  ['Off you go. I can manage the rest.', 'Беги. С остальным я сама справлюсь.'],
+  'c1.gr2':  ['Grandma always insisted on doing everything herself.', 'Бабушка всегда всё делала сама и помощи не просила.'],
   'c1.gr6':  ['Tomorrow I am off to the forest. Mushrooms and berries will not pick themselves.', 'Завтра пойду в лес. Грибы да ягоды сами себя не соберут.'],
-  'c1.kind': ['It started here: you could never walk past someone who needed help. Even when they said they could manage.', 'Всё началось здесь: ты не умела пройти мимо того, кому нужна помощь. Даже когда тебе говорили: «Я сама».'],
+  'c1.st0':  ['A stray, thin and hungry. You could not just walk past.', 'Бездомыш, худой и голодный. Пройти мимо ты не могла.'],
+  'c1.st1':  ['Mum and Dad would never allow it. So: the old bathhouse behind the house.', 'Мама с папой ни за что не разрешат. Значит, в старую баньку за домом.'],
+  'c1.ban0': ['The old bathhouse. Nobody ever looks in here.', 'Старая банька. Сюда никто не заглядывает.'],
+  'c1.ban9': ['Quiet rustling inside. Everyone is fed.', 'Внутри тихо шуршат. Все накормлены.'],
+  'c1.an0':  ['In you go. Quiet now.', 'Заходи. Только тихо.'],
+  'c1.an1':  ['You fed them and patched them up in secret.', 'Ты тайком их кормила и лечила.'],
+  'c1.an2':  ['Somehow they never wanted to leave. Mum and Dad could not work out why.', 'И почему-то уходить они не хотели. Мама с папой никак не могли понять почему.'],
+  'c1.an3':  ['One of your rescues even had her puppies at your place. That time you got a proper telling-off. Every puppy found a home.', 'Одна из твоих спасённых даже ощенилась у вас дома. Тогда тебе крепко влетело. А всех щенков пристроили.'],
+  'c1.kind': ['It started here: you could never walk past someone who needed help.', 'Всё началось здесь: ты не умела пройти мимо того, кому нужна помощь.'],
   'c1.stork':['Storks. Every spring they come back to the same nest.', 'Аисты. Каждую весну они возвращаются в то же гнездо.'],
   'c1.stork2':['There were more storks in the village than people.', 'Аистов в деревне было больше, чем людей.'],
   'c1.bale': ['Fresh hay. The whole field smells of summer.', 'Свежее сено. Всё поле пахнет летом.'],
@@ -54,7 +57,7 @@ G.addText({
 
 const F = () => G.flags;
 function objText(){ const f=F(), b=v=>v?'☑ ':'☐ ';
-  return G.T('c1.obj')+'\n'+b(f.lib)+G.T('c1.o.lib')+'   '+b(f.kind)+G.T(f.bask&&!f.kind?'c1.o.bask':'c1.o.gran')+'   '+b(f.nat)+G.T('c1.o.for')+(f.nat||!f.fl?'':' '+f.fl+'/5'); }
+  return G.T('c1.obj')+'\n'+b(f.lib)+G.T('c1.o.lib')+'   '+b(f.kind)+G.T('c1.o.gran')+(f.kind?'':' '+(f.hid||0)+'/3')+'   '+b(f.nat)+G.T('c1.o.for')+(f.nat||!f.fl?'':' '+f.fl+'/5'); }
 async function check(){
   const f=F();
   if(f.eve){ G.objective(G.T('c1.o.home')); return; }
@@ -64,6 +67,22 @@ async function check(){
 /* storks on foot: step while walking, peck now and then while resting */
 function storkWalk(x0,y0,x1,y1){ const w=G.wander(x0,y0,x1,y1,13);
   return (e,dt)=>{ w(e,dt); e.frame = e.moving ? (((G.t*4+e.y*.1)|0)%2) : (Math.sin(G.t*1.1+e.y)>.5?2:0); }; }
+/* strays she brings home in secret */
+const STRAYS = [['kitten',15.3,12.3,{col:'#e0a05a',col2:'#b8763a'},'meow'],['mutt',8.6,17.4,null,'bark'],['mutt',26.3,13.9,{col:'#e8eef4',col2:'#3e2731'},'bark']];
+async function stray(e){
+  const f=F(); f['s'+e.si]=1; e.hint=false; AU.sfx(e.snd); G.emote(e,'heart',1600);
+  if(!f.seenSt){ f.seenSt=1; await G.say(['c1.st0','c1.st1']); }
+  G.follow(e); const b=G.ent('banya'); if(b) b.hint=true;
+}
+async function banya(e){
+  const f=F(), st=G.followers.filter(x=>x.stray);
+  if(!st.length){ await G.say(f.kind?'c1.ban9':'c1.ban0'); return; }
+  st.forEach(x=>{ G.unfollow(x); G.remove(x); }); e.hint=false; AU.sfx('door');
+  f.hid=(f.hid||0)+st.length; G.objective(objText());
+  if(f.hid<3){ await G.say('c1.an0'); return; }
+  await G.say(['c1.an1','c1.an2','c1.an3']);
+  f.kind=1; await G.give('kindness'); await G.say('c1.kind'); await check();
+}
 const storkSay = async()=>{ await G.say('c1.stork2'); };
 
 G.scenes.village = {
@@ -95,13 +114,10 @@ G.scenes.village = {
     m.obj('sunflower',7.2,11,{dy:2}); m.obj('sunflower',11.2,11); m.obj('sunflower',11.4,10,{dy:-4});
     m.obj('wood',0.3,10.3);
     m.obj('mangal',1.5,12,{ id:'mangal', dy:-1 });
-    if(f.kind) m.obj('basket',3.55,12,{dy:-1});
+    m.obj('banya',0.4,8.4,{ id:'banya', hint:G.followers.some(x=>x.stray), interact:banya });
+    STRAYS.forEach((d,i)=>{ if(f['s'+i]) return; m.obj(d[0],d[1],d[2],{ v:d[3], stray:1, si:i, snd:d[4], hint:true, interact:stray }); });
     if(!f.mumGo) m.npc('mum','mum',6.1,12.1,{});
-    m.npc('dad','dad',2.6,12,{ dir:1, hint:!!(f.bask&&!f.kind), interact: async e=>{ const f=F();
-      if(f.bask&&!f.kind){ G.player.carry=null; f.kind=1; e.hint=false; AU.sfx('pick');
-        G.ents.push({type:'basket',kind:'obj',def:window.Art.obj.basket,x:56.8,y:207});
-        await G.say('c1.dad2','dad'); await G.give('kindness'); await G.say('c1.kind'); await check(); }
-      else await G.say('c1.dad1','dad'); } });
+    m.npc('dad','dad',2.6,12,{ dir:1, interact: async()=>{ await G.say('c1.dad1','dad'); } });
     m.npc('bro','brother',12,13.4,{ solid:false, update:G.wander(150,214,420,234,46), interact: async e=>{ await G.say('c1.bro1','bro'); } });
     // neighbours
     m.obj('house',24,11,{v:{wall:'#6f9fd8',wall2:'#5a86bd',crown:'#ffffff'}});
@@ -123,17 +139,13 @@ G.scenes.village = {
     [27,28,29,31,32,33].forEach(x=>m.obj('fence',x,15,{dy:-2}));
     m.obj('sunflower',34.2,17); m.obj('sunflower',34.3,19); m.obj('sunflower',34.2,21);
     m.obj('bush',25.8,18); m.obj('bush',25.8,21);
-    if(!f.bask&&!f.kind) m.obj('basket',30.5,19,{ id:'basket', dy:-3 });
-    m.npc('gran','gran',29.6,19,{ hint:!f.bask&&!f.kind, interact: async e=>{ const f=F();
-      if(f.kind){ await G.say('c1.gr6','gran'); return; }
-      if(f.bask){ await G.say('c1.gr5','gran'); return; }
-      await G.say('c1.gr1','gran'); await G.say('c1.gr2');
-      f.bask=1; e.hint=false; const b=G.ent('basket'); if(b) G.remove(b); AU.sfx('pick'); G.player.carry='basket';
-      await G.say('c1.gr3'); await G.say('c1.gr4','gran');
-      const d=G.ent('dad'); if(d) d.hint=true; G.objective(objText()); } });
+    m.obj('basket',30.5,19,{ dy:-3 });
+    m.npc('gran','gran',29.6,19,{ interact: async()=>{ const f=F();
+      if(f.gran){ await G.say('c1.gr6','gran'); return; }
+      f.gran=1; await G.say('c1.gr1','gran'); await G.say('c1.gr2'); await G.say('c1.gr6','gran'); } });
     // trees and greenery
-    [[0.3,6],[9,6],[22,6],[26.6,5],[26.8,8],[1,17],[7.5,17],[16,18],[20,20],[23,23],[17,24],[24.6,16],[35,15.5],[35,24],[25,24],[0.2,24],[14,24]].forEach((p,i)=>m.obj('birch',p[0],p[1],{dx:(i%3)*2}));
-    [[3,8],[19,17],[22,18],[8,24],[31,24.5]].forEach(p=>m.obj('bush',p[0],p[1]));
+    [[9,6],[22,6],[26.6,5],[26.8,8],[1,17],[7.5,17],[16,18],[20,20],[23,23],[17,24],[24.6,16],[35,15.5],[35,24],[25,24],[0.2,24],[14,24]].forEach((p,i)=>m.obj('birch',p[0],p[1],{dx:(i%3)*2}));
+    [[19,17],[22,18],[8,24],[31,24.5]].forEach(p=>m.obj('bush',p[0],p[1]));
     [[1.4,19],[1.6,21],[7,20],[7.1,22],[2.5,23.6],[6.2,23.4]].forEach(p=>m.obj('reed',p[0],p[1]));
     [[14.6,12.2],[19.4,15.2],[22.6,15.4],[4.6,15.4],[16.2,15.6],[12.4,15.3],[23.4,16.4]].forEach(p=>m.obj('cornflower',p[0],p[1]));
     // going home
