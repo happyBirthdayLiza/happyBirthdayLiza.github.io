@@ -8,10 +8,9 @@ G.addText({
   'c2.card': ['Chapter 2 · Baranavichy', 'Глава 2 · Барановичи'],
   'c2.sub':  ['A new town. A new school.', 'Новый город. Новая школа.'],
   'c2.i1':   ['Baranavichy. A town, and the opportunities Mum had talked about.', 'Барановичи. Город и те возможности, о которых говорила мама.'],
-  'c2.i2':   ['You missed the village.', 'Ты скучала по деревне.'],
-  'c2.i3':   ['But a new town meant a new school.', 'Но новый город означал и новую школу.'],
-  'c2.o.school': ['Go to school', 'Иди в школу'],
-  'c2.o.hello':  ['Say hello', 'Поздоровайся'],
+  'c2.i2':   ['Everything was new: the streets, the school, the noise.', 'Всё было новым: улицы, школа, шум.'],
+  'c2.i3':   ['So you set out to make it yours.', 'И ты решила сделать его своим.'],
+  'c2.o.school': ['Get to know your new town', 'Познакомься с новым городом'],
   'c2.o.music':  ['Go to the music school', 'Иди в музыкальную школу'],
   'c2.o.bayan':  ['Your lesson with Mum', 'Урок у мамы'],
   'c2.o.home':   ['Carry the bayan home', 'Отнеси баян домой'],
@@ -19,15 +18,15 @@ G.addText({
   'c2.o.chair':  ['Take your seat', 'Садись на стул'],
   'c2.hint':     ['Press on the beat', 'Нажимай в такт'],
   'c2.bro':    ['It is so loud here. Cars everywhere!', 'Тут так шумно. Везде машины!'],
-  // school
-  'c2.s1':   ['The new school started well. Before long you knew everyone.', 'В новой школе всё началось хорошо. Скоро ты знала всех.'],
-  'c2.hi':   ['Hi!', 'Привет!'],
-  'c2.s2':   ['Later came a lonely stretch: for half a year, the class kept its distance.', 'Потом было одинокое время: около полугода класс держался от тебя в стороне.'],
-  'c2.s3':   ['You kept turning up anyway. Every single day.', 'А ты всё равно приходила. Каждый день.'],
-  'c2.res':  ['You stood your ground, and it passed.', 'Ты выстояла, и это прошло.'],
-  'c2.sch9': ['School. That is enough of it for today.', 'Школа. На сегодня хватит.'],
+  // the town
+  'c2.hi':     ['Hi!', 'Привет!'],
+  'c2.t.sch':  ['Your new school. It started well: before long you knew everyone.', 'Твоя новая школа. Всё началось хорошо: скоро ты знала всех.'],
+  'c2.t.bun':  ['Dad always made sure you had pocket money. Two warm buns: one for you, one for your brother.', 'Папа всегда давал тебе карманные деньги. Две тёплые булочки: одну тебе, одну брату.'],
+  'c2.t.birch':['Birches, just like back home. You missed the village.', 'Берёзы, совсем как дома. Ты скучала по деревне.'],
+  'c2.t.all':  ['It was not the village. But little by little, the town became yours too.', 'Это была не деревня. Но понемногу город тоже стал твоим.'],
+  'c2.res':    ['Again and again, until it was right. That stayed with you.', 'Снова и снова, пока не получится. Это осталось с тобой.'],
   // music school
-  'c2.ms0':  ['The music school. Mum teaches here. But school comes first.', 'Музыкальная школа. Здесь преподаёт мама. Но сначала обычная школа.'],
+  'c2.ms0':  ['The music school. Mum teaches here. Have a look around town first.', 'Музыкальная школа. Здесь преподаёт мама. Сначала осмотрись в городе.'],
   'c2.ms9':  ['The lesson is over. The bayan goes home with you.', 'Урок окончен. Баян едет с тобой домой.'],
   'c2.mu1':  ['Mum taught bayan at the music school.', 'Мама преподавала баян в музыкальной школе.'],
   'c2.mu2':  ['She was very good at it. Good enough that the other teachers were slow to warm to her.', 'У неё это очень хорошо получалось. Настолько, что коллеги приняли её не сразу.'],
@@ -57,14 +56,20 @@ G.addText({
 const F = () => G.flags;
 function objText(){ const f=F();
   if(f.lesson) return G.T('c2.o.home');
-  if(f.res) return G.T('c2.o.music');
-  if(f.seenSch) return G.T('c2.o.hello')+' '+(f.hi||0)+'/3';
-  return G.T('c2.o.school'); }
+  if(f.res0) return G.T('c2.o.music');
+  return G.T('c2.o.school')+' '+(f.seen||0)+'/3'; }
+/* three small things that made the town hers */
+const tag = e => (e.look.long?'kidf':'kidm');
+async function looked(k){
+  const f=F(); if(f['l_'+k]) return; f['l_'+k]=1; f.seen=(f.seen||0)+1; G.objective(objText());
+  if(f.seen>=3){ await G.say('c2.t.all'); f.res0=1; G.objective(objText()); }
+}
 
 /* ---------- the town ---------- */
 G.scenes.town = {
   w:30, h:16, bg:'#585d6a', base:'autumn', music:'town',
   build(m){
+    const f=F();
     m.rect(0,9,30,1,'pave'); m.rect(0,10,30,2,'asphalt'); m.rect(0,12,30,1,'pave');
     [[3,10],[18,10],[26,11]].forEach(p=>m.set(p[0],p[1],'puddle'));
     m.obj('panel',0.3,8,{v:{seed:1}});
@@ -73,48 +78,20 @@ G.scenes.town = {
     m.obj('panel',17,8,{v:{seed:2,col:'#c2b8a8',col2:'#a89e8e'}});
     m.obj('classic',22,8,{v:{col:'#d9cfb4',col2:'#bfb497',seed:4}});
     m.obj('plaque',23.2,8,{dy:-9,z:20});
-    [11.4,21.2,28].forEach(x=>m.obj('lamp',x,9,{dy:-3}));
-    [[0,13],[4,14],[9,13.5],[16,14],[21,13.5],[25,14.5],[29,13],[11.6,7],[28.2,7]].forEach((p,i)=>m.obj(i%2?'birchR':'birchA',p[0],p[1]));
-    m.obj('bench',12,13); m.obj('bench',23,13);
+    m.obj('kiosk',10.9,8,{ hint:!f.l_bun, interact: async e=>{ if(F().l_bun) return; e.hint=false; AU.sfx('pick'); await G.say('c2.t.bun'); const b=G.ent('bro'); if(b) G.emote(b,'heart',2000); await looked('bun'); } });
+    [16.3,21.2,28].forEach(x=>m.obj('lamp',x,9,{dy:-3}));
+    [[0,13],[4,14],[9,13.5],[16,14],[21,13.5],[25,14.5],[29,13],[28.2,7]].forEach((p,i)=>m.obj(i%2?'birchR':'birchA',p[0],p[1]));
+    m.obj('bench',12,13,{ hint:!f.l_birch, interact: async e=>{ if(F().l_birch) return; e.hint=false; await G.say('c2.t.birch'); await looked('birch'); } }); m.obj('bench',23,13);
+    const kid=async e=>{ G.emote(e,'heart',1200); await G.say('c2.hi',tag(e)); if(!F().l_sch){ G.ents.forEach(k=>{ if(k.kid) k.hint=false; }); await G.say('c2.t.sch'); await looked('sch'); } };
+    m.npc('k1','k1',8.9,9.1,{ solid:false, kid:1, hint:!f.l_sch, interact:kid }); m.npc('k2','k2',7,9.2,{ solid:false, kid:1, dir:2, hint:!f.l_sch, interact:kid });
     m.npc('bro','brotherT',8,12.3,{ solid:false, update:G.wander(40,196,300,204,40), interact: async()=>{ await G.say('c2.bro','bro'); } });
-    // school
-    m.zone(7.6,9,.8,.5,async()=>{ const f=F(); if(f.res){ await G.say('c2.sch9'); return; }
-      await G.go('school',{x:2,y:8,dir:3}); if(!f.seenSch){ f.seenSch=1; await G.say('c2.s1'); } G.objective(objText()); });
     // home
     m.zone(15.1,9,.8,.5,async()=>{ const f=F(); if(!f.lesson){ await G.say('c2.home0'); return; }
       await G.go('bhome',{x:7,y:8,dir:3}); if(!f.seenIn){ f.seenIn=1; await G.say('c2.h1'); } G.objective(G.T('c2.o.stool')); });
     // music school
-    m.zone(24,9,1,.5,async()=>{ const f=F(); if(!f.res){ await G.say('c2.ms0'); return; } if(f.lesson){ await G.say('c2.ms9'); return; }
+    m.zone(24,9,1,.5,async()=>{ const f=F(); if(!f.res0){ await G.say('c2.ms0'); return; } if(f.lesson){ await G.say('c2.ms9'); return; }
       await G.go('music',{x:5,y:7,dir:3}); if(!f.seenMu){ f.seenMu=1; await G.say(['c2.mu1','c2.mu2','c2.mu3']); } G.objective(G.T('c2.o.bayan')); });
     m.spawn(3,10.5,2);
-  }
-};
-
-/* ---------- school ---------- */
-const tag = e => (e.look.long?'kidf':'kidm');
-async function hi(e){
-  const f=F(); G.emote(e,'heart',1200); await G.say('c2.hi',tag(e));
-  if(e.greeted||f.res) return;
-  e.greeted=1; e.hint=false; f.hi=(f.hi||0)+1; G.objective(objText());
-  if(f.hi<3) return;
-  // the hard stretch, told briefly
-  const kids=G.ents.filter(k=>k.kind==='person'&&!k.isPlayer);
-  await G.fade(1,600); kids.forEach(k=>{ k.d0=k.dir; k.dir=3; k.hint=false; }); G.tint='rgba(60,90,160,.16)'; await G.fade(0,600);
-  await G.say(['c2.s2','c2.s3']);
-  await G.fade(1,600); kids.forEach(k=>{ k.dir=k.d0; }); G.tint=null; await G.fade(0,600);
-  await G.give('resilience'); await G.say('c2.res');
-  f.res=1; G.objective(objText());
-}
-G.scenes.school = {
-  w:18, h:10, bg:'#1d1a2b', base:'lino', music:'town',
-  build(m){
-    const f=F();
-    m.rect(0,0,18,2,'wallUni'); m.set(2,9,'mat');
-    [3,6,9].forEach(x=>m.obj('win',x,1,{dx:1,dy:-3}));
-    m.obj('buffet',13.4,2,{dy:6}); m.obj('plant',0.3,2,{dy:4}); m.obj('plant',11.6,2,{dy:4});
-    m.obj('bench',4.2,2,{dy:3}); m.obj('bench',7.3,2,{dy:3});
-    [['k4',4,6.6,2],['crush',6.2,4.6,0],['k2',8.8,6.2,0],['k3',12.6,4.6,2],['k1',14.6,4.8,1]].forEach(k=>m.npc(k[0],k[0],k[1],k[2],{ dir:k[3], hint:!f.res, interact:hi }));
-    m.zone(2,9,1,1,async()=>{ await G.go('town',{x:8,y:9.3,dir:0}); G.objective(objText()); });
   }
 };
 
@@ -168,7 +145,7 @@ async function practice(e){
   await G.say('c2.dadn2');
   await G.rhythm(P3);
   G.emote(dad,'dots',1800); await G.wait(1100); await G.say('c2.dad1','dad');
-  await G.say(['c2.dadn3','c2.stage0']);
+  await G.say('c2.dadn3'); AU.music('town'); await G.give('resilience'); await G.say(['c2.res','c2.stage0']);
   f.practiced=1; G.objective(null);
   await G.fade(1,800); G.load('hall',{x:2,y:4,dir:2}); await G.fade(0,800);
   G.objective(G.T('c2.o.chair')); await G.say(['c2.st1','c2.st1b']);
