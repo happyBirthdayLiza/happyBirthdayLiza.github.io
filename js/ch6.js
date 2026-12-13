@@ -11,14 +11,19 @@ const SIGNATURE = ['your Himbo', 'твой Химбо'];
 G.addText({
   'c6.card': ['Chapter 6 · Opposite Ends of the World', 'Глава 6 · Два конца света'],
   'c6.sub':  ['Last year, until today.', 'С прошлого года и до сегодня.'],
-  'c6.i1':   ['A new job, at a startup called Lookstream.', 'Новая работа в стартапе Lookstream.'],
+  'c6.s0':   ['Last year. An ordinary evening at home.', 'Прошлый год. Обычный вечер дома.'],
+  'c6.s0b':  ['Just you, Varezhka and the couch.', 'Только ты, Варежка и диван.'],
+  'c6.o.sofa': ['Sit down on the couch', 'Присядь на диван'],
+  'c6.s2':   ['Your phone buzzes.', 'Жужжит телефон.'],
+  'c6.i1':   ['Then you found a new job, at a startup called Lookstream.', 'Потом ты нашла новую работу в стартапе Lookstream.'],
   'c6.i2':   ['Fully remote. Long hours. A lot is asked of you.', 'Полностью удалённо. Долгие часы. С тебя много спрашивают.'],
   'c6.i3':   ['Your only office mate: Varezhka.', 'В офисе с тобой только Варежка.'],
   'c6.o.work': ['Get to work', 'За работу'],
   'c6.books':  ['Still surrounded by books.', 'Вокруг по-прежнему книги.'],
   'c6.sofa':   ["Varezhka's favourite spot.", 'Любимое место Варежки.'],
   'c6.w1':   ['You work. And work. And work.', 'Ты работаешь. И работаешь. И работаешь.'],
-  'c6.w2':   ['It is late. Your phone buzzes.', 'Уже поздно. Жужжит телефон.'],
+  'c6.w2':   ['It is late. Your phone buzzes again.', 'Уже поздно. Телефон снова жужжит.'],
+  'c6.w3':   ['We were still talking.', 'Мы всё так же разговаривали.'],
   'c6.h1':   ['(This is the part where I come in.)', '(Тут в истории появляюсь я.)'],
   'c6.h2':   ['A language app. A stranger on the other side of the planet.', 'Приложение для изучения языков. Незнакомец с другого конца планеты.'],
   'c6.spb':  ['St Petersburg', 'Санкт-Петербург'],
@@ -49,8 +54,9 @@ G.addText({
   'c6.case0':['Your suitcase. Already full.', 'Твой чемодан. Уже полный.'],
   'c6.case1':['Five bags of chips, one full suitcase. Push!', 'Пять пачек чипсов, один полный чемодан. Дави!'],
   'c6.push': ['Press to push', 'Жми, чтобы утрамбовать'],
-  'c6.case2':['They did not fit.', 'Они не влезли.'],
-  'c6.case3':['So we stuffed the overflow into a carry-on, laughing.', 'И мы, смеясь, запихнули всё лишнее в ручную кладь.'],
+  'c6.case2':['Everything fit. Then we put it on the scale.', 'Влезло всё. А потом мы поставили чемодан на весы.'],
+  'c6.case2b':['Overweight.', 'Перевес.'],
+  'c6.case3':['So we moved the extra kilos into a carry-on, laughing.', 'И мы, смеясь, переложили лишние килограммы в ручную кладь.'],
   'c6.n1':   ['Not everything on that trip went to plan. Nothing in life does.', 'Не всё в этой поездке пошло по плану. В жизни вообще так не бывает.'],
   'c6.n2':   ['But there were so many good moments. I am keeping all of them.', 'Но было столько хороших моментов. Я храню их все.'],
   'c6.today':    ['Today', 'Сегодня'],
@@ -75,8 +81,8 @@ G.scenes.home = {
     m.obj('win',6,1,{v:{night:!!f.night},dx:6,dy:-3}); m.obj('win',8,1,{v:{night:!!f.night},dx:6,dy:-3});
     m.obj('bookcase',0.5,2,{ interact: async()=>{ await G.say('c6.books'); } });
     m.obj('plant',4.6,2);
-    m.obj('sofa',0.4,7,{ interact: async()=>{ await G.say('c6.sofa'); } });
-    m.obj('hdesk',10.8,3,{ id:'laptop', dy:-2, hint:!f.worked, interact:f.worked?null:work });
+    m.obj('sofa',0.4,7,{ hint:!f.met&&!f.party, interact: async e=>{ if(F().met||F().party) await G.say('c6.sofa'); else await meet(e); } });
+    m.obj('hdesk',10.8,3,{ id:'laptop', dy:-2, hint:!!f.met&&!f.worked, interact:(f.met&&!f.worked)?work:null });
     if(f.party){
       m.obj('table',5.1,5,{v:{cloth:1},dy:2});
       m.obj('cake',5,5,{ id:'cake', v:{lit:1}, dy:-8, z:12, hint:true, light:46, lightY:14, interact:wish });
@@ -114,14 +120,13 @@ function drawWorld(c,t){
   g.fillStyle='#fff'; g.fillRect(a[0]-2,a[1]-2,5,5); g.fillStyle='#e43b44'; g.fillRect(a[0]-1,a[1]-1,3,3);
   if(t>=1){ g.fillStyle='#fff'; g.fillRect(b[0]-2,b[1]-2,5,5); g.fillStyle='#e43b44'; g.fillRect(b[0]-1,b[1]-1,3,3); }
 }
-async function work(e){
-  const f=F(), p=G.player; if(f.worked) return; e.hint=false; G.objective(null);
-  await G.walk(p,e.x+14,e.y+8,50); p.dir=3;
-  for(let i=0;i<3;i++){ AU.sfx('chalk'); await G.wait(520); }
-  await G.say('c6.w1');
-  await G.fade(1,700); f.night=1; f.worked=1; G.load('home',{x:11.25,y:3.6,dir:3}); await G.wait(400); await G.fade(0,700);
+/* we met first: an evening on the couch */
+async function meet(e){
+  const f=F(), p=G.player; if(f.met) return; e.hint=false; G.objective(null);
+  await G.walk(p,e.x+19,e.y-4,50); p.dir=0; p.sit=true; e.z=-30;
+  await G.wait(900);
   AU.sfx('buzz'); G.emote(p,'bang',900); await G.wait(800);
-  await G.say(['c6.w2','c6.h1']);
+  await G.say(['c6.s2','c6.h1']);
   // the chat
   const pn=G.panel('<div class="phone"><div class="bar"><i></i><b>HelloTalk</b></div><div class="chat">'+
     '<div class="bub them">'+squig(120)+'</div><div class="bub me">'+squig(80)+'</div><div class="bub them">'+squig(130,2)+'</div>'+
@@ -136,7 +141,21 @@ async function work(e){
   const cv=pm.querySelector('canvas');
   for(let i=0;i<=30;i++){ drawWorld(cv,i/30); if(!G.fast) await G.wait(55); } AU.sfx('msg');
   await G.waitAct(); G.panelClose();
-  await G.say(['c6.h3','c6.h4','c6.h5','c6.h6','c6.h7']);
+  await G.say(['c6.h3','c6.h4']);
+  // then the job
+  await G.fade(1,700); p.sit=false; f.met=1; f.night=0; G.load('home',{x:6,y:6,dir:0}); await G.wait(300); await G.fade(0,700);
+  await G.say(['c6.i1','c6.i2','c6.i3']);
+  G.objective(G.T('c6.o.work'));
+}
+async function work(e){
+  const f=F(), p=G.player; if(f.worked||!f.met) return; e.hint=false; G.objective(null);
+  await G.walk(p,e.x+14,e.y+8,50); p.dir=3;
+  for(let i=0;i<3;i++){ AU.sfx('chalk'); await G.wait(520); }
+  await G.say('c6.w1');
+  await G.fade(1,700); f.night=1; f.worked=1; G.load('home',{x:11.25,y:3.6,dir:3}); await G.wait(400); await G.fade(0,700);
+  AU.sfx('buzz'); G.emote(p,'bang',900); await G.wait(800);
+  await G.say(['c6.w2','c6.w3']); G.emote(p,'heart',1500);
+  await G.say(['c6.h5','c6.h6','c6.h7']);
   // China
   await G.fade(1,800); G.followers=[]; p.look=A.looks.liza; f.cn=1;
   await G.card('c6.cn','c6.cnsub',()=>{ G.load('china'); });
@@ -172,7 +191,8 @@ G.scenes.china = {
     [0.6,8.4,11.6,18.2,22.4,30.4,34,45].forEach(x=>m.obj('lantern',x,6,{dy:4}));
     [[9.6,5],[19.6,5],[32,5],[36,4.6],[41,5],[44.5,4.8],[7,11.3],[21,11.3],[33,11.5],[46,11.2]].forEach(p=>m.obj('ginkgo',p[0],p[1]));
     m.obj('bench',39.5,6,{dy:2});
-    m.obj('suitcase',41,8,{ id:'case', v:f.case?{burst:1}:null, hint:!f.case, interact:suitcase });
+    m.obj('scale',39.7,8,{ id:'scale', v:f.case?{over:1}:null });
+    m.obj('suitcase',41,8,{ id:'case', hint:!f.case, interact:suitcase });
     if(f.case) m.obj('carryon',42.4,8);
     if(!f.case){ f.cp=f.cp||{};
       [[36,9.4],[38,7.4],[43.5,9.8],[45,7.6],[40,10.4]].forEach((p,i)=>{ if(f.cp[i]) return;
@@ -189,8 +209,10 @@ async function suitcase(e){
   if((f.chips||0)<5){ await G.say('c6.case0'); return; }
   await G.say('c6.case1'); G.objective(G.T('c6.push')+' 0/5');
   await pushGame();
-  AU.sfx('pop'); G.shake(300); e.v={burst:1}; e.hint=false; f.case=1; await G.wait(700);
+  AU.sfx('pick'); e.hint=false; f.case=1; await G.wait(500);
   await G.say('c6.case2');
+  const sc=G.ent('scale'); if(sc) sc.v={over:1}; AU.sfx('buzz'); G.shake(200); await G.wait(700);
+  await G.say('c6.case2b');
   G.ents.push({type:'carryon',kind:'obj',def:A.obj.carryon,x:42.4*16,y:9*16}); AU.sfx('pick');
   G.emote(G.player,'heart',1600); const him=G.ent('him'); if(him) G.emote(him,'heart',1600);
   await G.say('c6.case3');
@@ -221,8 +243,8 @@ async function wish(e){
 G.addText({ 'c6.sig': SIGNATURE });
 
 G.chapters[5] = { async start(){
-  await G.card('c6.card','c6.sub',()=>{ G.load('home'); });
-  await G.say(['c6.i1','c6.i2','c6.i3']);
-  G.objective(G.T('c6.o.work'));
+  await G.card('c6.card','c6.sub',()=>{ G.flags.night=1; G.load('home'); });
+  await G.say(['c6.s0','c6.s0b']);
+  G.objective(G.T('c6.o.sofa'));
 } };
 })();
