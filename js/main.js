@@ -6,7 +6,7 @@ const G = window.G, A = window.Art, AU = window.AU, $ = id => document.getElemen
 // Every line is [English, Russian].
 G.addText({
   'ui.title':   ['LIZAVETA', 'ЛИЗАВЕТА'],
-  'ui.sub':     ['thirty years, in six chapters', 'тридцать лет в шести главах'],
+  'ui.sub':     ['Thirty Years, Seen through My Eyes', 'Тридцать лет моими глазами'],
   'ui.start':   ['Start', 'Начать'],
   'ui.cont':    ['Continue', 'Продолжить'],
   'ui.hintK':   ['Move: arrows or WASD · Act: Space', 'Движение: стрелки или WASD · Действие: пробел'],
