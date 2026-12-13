@@ -500,8 +500,9 @@ O.cake = {w:34,h:30,fh:8,frames:2,fps:6,draw(g,v,f){ v=v||{};
   R(g,'#f6a0b8',2,14,30,12); R(g,'#e87a9a',2,24,30,2); for(let i=0;i<8;i++) R(g,'#fff',3+i*4,14,2,3+(i%2)*2);
   R(g,'#fff',2,6,30,9); R(g,'#fff',3,5,28,1); R(g,'#fff',3,15,28,1); R(g,'#fdeef2',4,7,26,7);
   const cc=['#e43b44','#3f6fd8','#feae34','#3e8948','#b55088'];
-  for(let r=0;r<3;r++) for(let i=0;i<10;i++){ const x=3+i*3+(r%2), y=4+r*3; R(g,cc[(i+r*2)%5],x,y,1,3);
-    if(v.lit){ R(g,((i+r+f)%2)?'#fee761':'#feae34',x,y-2,1,2); R(g,'#fff',x,y-1,1,1); } else R(g,'#3e2731',x,y-1,1,1); } }};
+  for(let i=0;i<5;i++){ const x=5+i*6; R(g,cc[i],x,2,2,4); R(g,'#fff',x,3,2,1);
+    if(v.lit){ R(g,((i+f)%2)?'#fee761':'#feae34',x,0,2,2); R(g,'#fff',x+((i+f)%2),1,1,1); } else R(g,'#3e2731',x,1,1,1); }
+  for(let i=0;i<6;i++) R(g,'#e43b44',5+i*5,9,2,2); }};
 
 /* china */
 O.wizard = {w:84,h:92,fh:22,ix:4,draw(g){

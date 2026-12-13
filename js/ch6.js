@@ -63,7 +63,7 @@ G.addText({
   'c6.todaysub': ['13 December', '13 декабря'],
   'c6.b1':   ['Which brings us to today.', 'И вот мы добрались до сегодня.'],
   'c6.o.cake': ['The cake', 'Торт'],
-  'c6.b2':   ['Thirty candles. Make a wish.', 'Тридцать свечей. Загадай желание.'],
+  'c6.b2':   ['Make a wish.', 'Загадай желание.'],
   'c6.hb':   ['Happy birthday, Lizzie!', 'С днём рождения, Лиззи!'],
   'c6.again':['Play again', 'Сыграть ещё раз']
 });
@@ -86,6 +86,9 @@ G.scenes.home = {
     if(f.party){
       m.obj('table',5.1,5,{v:{cloth:1},dy:2});
       m.obj('cake',5,5,{ id:'cake', v:{lit:1}, dy:-8, z:12, hint:true, light:46, lightY:14, interact:wish });
+      // her two friends from university are here too
+      const cheer=async e=>{ G.emote(e,'heart',1400); };
+      m.npc('boy','boy',3.7,5.6,{ dir:2, interact:cheer }); m.npc('girl','girl',8.4,5.6,{ dir:1, interact:cheer });
       [['#e43b44',1,4],['#feae34',12.2,5],['#3f6fd8',9,2.4],['#63c74d',12.6,2.6],['#b55088',3.4,4.2]].forEach(b=>m.obj('balloon',b[1],b[2],{v:{col:b[0]},bob:true}));
       G.dark={a:.5,r:38};
     } else if(f.night){ G.tint='rgba(30,30,90,.2)'; }
@@ -238,6 +241,7 @@ async function wish(e){
   AU.sfx('blow'); await G.wait(500); e.v=null; e.light=0; G.dark.a=.62; await G.wait(1100);
   G.dark=null; G.tint='rgba(255,200,120,.08)'; G.confetti=true; AU.sfx('trait');
   const v=G.followers[0]; if(v){ AU.sfx('bark'); G.emote(v,'heart',4000); } G.emote(p,'heart',4000);
+  ['boy','girl'].forEach(id=>{ const fr=G.ent(id); if(fr) G.emote(fr,'heart',4000); });
   const dur=AU.tune(HB.notes,HB.durs,112); await G.wait(Math.max(2500,dur*1000-1500));
   try{ localStorage.removeItem('lizaveta-save-v1'); }catch(err){}
   const pn=G.panel('<div class="sheet"><div class="hb">'+G.T('c6.hb')+'</div><div class="letter">'+LETTER.replace(/</g,'&lt;')+
