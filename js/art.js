@@ -436,7 +436,7 @@ O.kennel = {w:24,h:22,fh:8,ix:1,draw(g){
 O.kitten = {w:12,h:9,fh:0,frames:2,fps:2,flip:1,draw(g,v,f){ const c=(v&&v.col)||'#8b9bb4', d=(v&&v.col2)||'#5a6988';
   R(g,c,2,3,7,5); R(g,c,1,1,5,4); R(g,c,1,0,1,1); R(g,c,5,0,1,1); R(g,d,3,4,1,3); R(g,d,6,4,1,3); R(g,'#181425',2,2,1,1); R(g,'#181425',4,2,1,1); R(g,'#f6757a',3,3,1,1);
   R(g,'#fff',2,7,2,1); R(g,'#fff',6,7,2,1); if(f){ R(g,c,9,3,2,1); R(g,c,10,1,1,2); } else { R(g,c,9,5,2,1); R(g,c,10,3,1,2); } }};
-O.mutt = {w:15,h:11,fh:0,frames:2,fps:3,flip:1,draw(g,v,f){ const c=(v&&v.col)||'#c9a26b', d=(v&&v.col2)||'#8a6240';
+O.mutt = {w:15,h:11,fh:0,frames:2,fps:3,flip:1,draw(g,v,f){ const c=(v&&v.col)||'#8a5a34', d=(v&&v.col2)||'#5a3820';
   R(g,'rgba(0,0,0,.18)',2,10,11,1);
   R(g,c,4,4,9,5); R(g,c,1,2,5,5); R(g,c,0,4,2,2); R(g,d,4,1,2,4); R(g,d,8,4,3,2);
   R(g,'#181425',2,3,1,1); R(g,'#181425',0,4,1,1);
