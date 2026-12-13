@@ -35,7 +35,7 @@ G.addText({
   'c3.gb2':  ["After that: almost straight A's.", 'После этого почти одни пятёрки.'],
   'c3.craft':['He was wrong. You were only getting started.', 'Он ошибся. Ты только начинала.'],
   'c3.fb':   ["Don't listen to him. Here, take my notes.", 'Не слушай его. Держи мой конспект.'],
-  'c3.fg':   ['Mine too. We will get you there.', 'И мой возьми. Мы тебя подтянем.'],
+  'c3.fg':   ['We will have so much fun together!', 'Нам будет так весело вместе!'],
   'c3.f0':   ['And it was here that you began to find yourself.', 'И именно здесь ты начала находить себя.'],
   'c3.f1':   ['Coming with us?', 'Идёшь с нами?'],
   'c3.f1b':  ['Of course she is.', 'Конечно, идёт.'],
@@ -56,15 +56,15 @@ function note(m,i,tx,ty){ const f=F(); f.np=f.np||{}; if(!f.told||f.np[i]) retur
 async function gotNote(){ const f=F(); f.notes=(f.notes||0)+1; G.objective(objText());
   if(f.notes===3) await G.say('c3.n3');
   if(f.notes===6){ await G.say('c3.n6'); const b=G.ent('board'); if(b) b.hint=true; } }
-/* her two friends sit in the back row; each hands over a set of notes */
+/* her two friends sit in the back row; he hands over the two missing sets of notes, she is just glad to have her */
 async function friend(e){
   const f=F(), k='g_'+e.id;
   if(!f.told){ G.emote(e,'dots'); return; }
   e.dir=0;
   if(f[k]){ G.emote(e,'heart',1200); return; }
   f[k]=1; e.hint=false; G.emote(e,e.id==='boy'?'bang':'heart',1200);
-  await G.say(e.id==='boy'?'c3.fb':'c3.fg',e.id); AU.sfx('pick');
-  await gotNote();
+  if(e.id==='boy'){ await G.say('c3.fb','boy'); AU.sfx('pick'); await gotNote(); await gotNote(); }
+  else await G.say('c3.fg','girl');
   if(f.g_boy&&f.g_girl&&!f.friends){ f.friends=1; await G.say(['c3.f0','c3.f2','c3.f3']); await G.give('friendship'); G.objective(objText()); }
 }
 
@@ -131,6 +131,7 @@ async function board(e){
   const boy=G.ent('boy'), girl=G.ent('girl');
   if(boy){ boy.dir=0; G.emote(boy,'bang',1400); } await G.say('c3.f1','boy');
   if(girl){ girl.dir=0; G.emote(girl,'heart',1400); } await G.say('c3.f1b','girl');
+  if(!f.friends){ f.friends=1; if(!f.g_girl){ f.g_girl=1; if(girl) girl.hint=false; await G.say('c3.fg','girl'); } await G.say(['c3.f0','c3.f2','c3.f3']); await G.give('friendship'); }
   await G.say('c3.e1'); await G.fade(1,900); await G.nextChapter();
 }
 
