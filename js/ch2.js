@@ -20,7 +20,7 @@ G.addText({
   'c2.bro':    ['It is so loud here. Cars everywhere!', 'Тут так шумно. Везде машины!'],
   // the town
   'c2.hi':     ['Hi!', 'Привет!'],
-  'c2.t.sch':  ['Your new school. It started well: before long you knew everyone.', 'Твоя новая школа. Всё началось хорошо: скоро ты знала всех.'],
+  'c2.t.sch':  ['Your new school. There were complications, like all things in life. But you carried on.', 'Твоя новая школа. Были и сложности, как и во всём в жизни. Но ты шла дальше.'],
   'c2.t.bun':  ['Dad always made sure you had pocket money. Two warm buns: one for you, one for your brother.', 'Папа всегда давал тебе карманные деньги. Две тёплые булочки: одну тебе, одну брату.'],
   'c2.t.birch':['Birches, just like back home. You missed the village.', 'Берёзы, совсем как дома. Ты скучала по деревне.'],
   'c2.t.all':  ['It was not the village. But little by little, the town became yours too.', 'Это была не деревня. Но понемногу город тоже стал твоим.'],
@@ -82,7 +82,7 @@ G.scenes.town = {
     [16.3,21.2,28].forEach(x=>m.obj('lamp',x,9,{dy:-3}));
     [[0,13],[4,14],[9,13.5],[16,14],[21,13.5],[25,14.5],[29,13],[28.2,7]].forEach((p,i)=>m.obj(i%2?'birchR':'birchA',p[0],p[1]));
     m.obj('bench',12,13,{ hint:!f.l_birch, interact: async e=>{ if(F().l_birch) return; e.hint=false; await G.say('c2.t.birch'); await looked('birch'); } }); m.obj('bench',23,13);
-    const kid=async e=>{ G.emote(e,'heart',1200); await G.say('c2.hi',tag(e)); if(!F().l_sch){ G.ents.forEach(k=>{ if(k.kid) k.hint=false; }); await G.say('c2.t.sch'); await looked('sch'); } };
+    const kid=async e=>{ await G.say('c2.hi',tag(e)); if(!F().l_sch){ G.ents.forEach(k=>{ if(k.kid) k.hint=false; }); await G.say('c2.t.sch'); await looked('sch'); } };
     m.npc('k1','k1',8.9,9.1,{ solid:false, kid:1, hint:!f.l_sch, interact:kid }); m.npc('k2','k2',7,9.2,{ solid:false, kid:1, dir:2, hint:!f.l_sch, interact:kid });
     m.npc('bro','brotherT',8,12.3,{ solid:false, update:G.wander(40,196,300,204,40), interact: async()=>{ await G.say('c2.bro','bro'); } });
     // home
