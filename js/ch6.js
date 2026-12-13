@@ -4,8 +4,8 @@
 const G = window.G, AU = window.AU, A = window.Art;
 
 // The birthday message. English in both languages, as written.
-const LETTER = "One year older and one year wiser.\n\nYou are an amazing person who life has burdened so much on you, and yet you persisted through it all. You are wonderful, you are beautiful, you are kind, empathetic and with such incredible emotional maturity.\n\nI wish you a very happy 30th birthday, wishing you to be forever young and beautiful, and wishing that life gets easier and easier as time progresses.\n\nBe well!";
-const LOVE_LINE = 'I love you.';
+const LETTER = "One year older and one year wiser.\n\nYou are an amazing person who life has burdened so much on you, and yet you persisted through it all. You are wonderful, you are beautiful, and you have an incredibly warm soul.\n\nI wish you a very happy 30th birthday, wishing you to be forever young and beautiful, and wishing that life gets easier and easier as time progresses.\n\nBe well!";
+const LOVE_LINE = 'Forever Yours';
 const SIGNATURE = ['Steven', 'Steven'];
 
 G.addText({
@@ -64,7 +64,7 @@ G.addText({
   'c6.b1':   ['Which brings us to today.', 'И вот мы добрались до сегодня.'],
   'c6.o.cake': ['The cake', 'Торт'],
   'c6.b2':   ['Thirty candles. Make a wish.', 'Тридцать свечей. Загадай желание.'],
-  'c6.hb':   ['Happy 30th birthday, Lizaveta!', 'С тридцатилетием, Лизавета!'],
+  'c6.hb':   ['Happy birthday, Lizzie!', 'С днём рождения, Лиззи!'],
   'c6.again':['Play again', 'Сыграть ещё раз']
 });
 
