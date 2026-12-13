@@ -17,7 +17,7 @@ G.addText({
   'c2.o.stool':  ['Sit down and practise', 'Садись заниматься'],
   'c2.o.chair':  ['Take your seat', 'Садись на стул'],
   'c2.hint':     ['Press on the beat', 'Нажимай в такт'],
-  'c2.bro':    ['It is so loud here. Cars everywhere!', 'Тут так шумно. Везде машины!'],
+  'c2.bro':    ['Heading out. See you at home.', 'Я гулять. Увидимся дома.'],
   // the town
   'c2.hi':     ['Hi!', 'Привет!'],
   'c2.t.sch':  ['Your new school. There were complications, like all things in life. But you carried on.', 'Твоя новая школа. Были и сложности, как и во всём в жизни. Но ты шла дальше.'],

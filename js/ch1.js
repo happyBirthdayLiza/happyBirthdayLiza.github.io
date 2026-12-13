@@ -19,7 +19,8 @@ G.addText({
   'c1.mumS': ['You run along. I want to finish this chapter.', 'Беги, гуляй. А я дочитаю главу.'],
   'c1.mumL': ['Shh. This is the good part.', 'Тсс. Тут самое интересное.'],
   'c1.dad1': ["Shashlik tonight. Don't go far.", 'Вечером шашлык. Далеко не уходи.'],
-  'c1.bro1': ["Bet you can't catch me!", 'Не догонишь!'],
+  'c1.bro1': ['Hey.', 'Привет.'],
+  'c1.bro2': ['Your older brother. As children, the two of you were not especially close.', 'Твой старший брат. В детстве вы не были особенно близки.'],
   'c1.gr1':  ["Don't you worry about me. I can manage on my own.", 'Не беспокойся обо мне. Я сама справлюсь.'],
   'c1.gr2':  ['Grandma always insisted on doing everything herself.', 'Бабушка всегда всё делала сама и помощи не просила.'],
   'c1.gr6':  ['Tomorrow I am off to the forest. Mushrooms and berries will not pick themselves.', 'Завтра пойду в лес. Грибы да ягоды сами себя не соберут.'],
@@ -117,7 +118,7 @@ G.scenes.village = {
     m.obj('banya',0.4,8.4,{ id:'banya', hint:G.followers.some(x=>x.stray), interact:banya });
     STRAYS.forEach((d,i)=>{ if(f['s'+i]) return; m.obj(d[0],d[1],d[2],{ v:d[3], stray:1, si:i, snd:d[4], hint:true, interact:stray }); });
     m.npc('dad','dad',2.6,12,{ dir:1, interact: async()=>{ await G.say('c1.dad1','dad'); } });
-    m.npc('bro','brother',12,13.4,{ solid:false, update:G.wander(150,214,420,234,46), interact: async e=>{ await G.say('c1.bro1','bro'); } });
+    m.npc('bro','brother',20.2,11.6,{ sit:true, solid:false, interact: async e=>{ const f=F(); await G.say('c1.bro1','bro'); if(!f.bro){ f.bro=1; await G.say('c1.bro2'); } } });
     // neighbours
     m.obj('house',24,11,{v:{wall:'#6f9fd8',wall2:'#5a86bd',crown:'#ffffff'}});
     [23,24,25,27].forEach(x=>m.obj('fence',x,12,{dy:-4,v:{col:'#e8eef4',col2:'#c0cbdc'}}));
@@ -161,6 +162,7 @@ async function goHome(){
   if(!mum){ mum={id:'mum',kind:'person',look:window.Art.looks.mum,x:0,y:0,dir:1,solid:true}; G.ents.push(mum); }
   const put=(e,x,y,dir)=>{ if(!e) return; e.x=x; e.y=y; e.dir=dir; e.moving=false; e.path=null; if(e!==p) e.update=null; };
   if(mum) G.unfollow(mum);
+  { const b=G.ent('bro'); if(b) b.sit=false; }
   put(dad,49.6,204,1); put(mum,80,209,1); put(G.ent('gran'),18,217,2); put(G.ent('bro'),38,224,3); put(p,60,226,3);
   G.trail=[];
   if(fire){ fire.light=70; fire.lightY=8; }
