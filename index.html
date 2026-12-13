@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Lizaveta</title>
+<style>
+  :root{
+    --ink:#2a1d1f; --paper:#f6ead2; --paper2:#eadbb8; --edge:#3e2731; --gold:#feae34; --night:#181425;
+    --font:"Courier New",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--night);overflow:hidden;overscroll-behavior:none;
+    font-family:var(--font);color:var(--ink);-webkit-user-select:none;user-select:none;touch-action:none}
+  #stage{position:fixed;inset:0;overflow:hidden}
+  canvas#game{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges}
+  .px{image-rendering:pixelated;image-rendering:crisp-edges}
+
+  #fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s linear}
+
+  #obj{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 44px);
+    max-width:92vw;padding:6px 12px;background:rgba(24,20,37,.78);color:#fff;font-size:13px;line-height:1.35;
+    border:2px solid rgba(255,255,255,.25);text-align:center;white-space:pre-line;display:none;pointer-events:none}
+  #obj.on{display:block}
+
+  #toast{position:absolute;left:50%;top:26%;transform:translate(-50%,-50%) scale(.9);opacity:0;pointer-events:none;
+    transition:opacity .35s,transform .35s;display:flex;gap:14px;align-items:center;
+    background:var(--paper);border:4px solid var(--edge);box-shadow:0 6px 0 rgba(0,0,0,.35);padding:12px 18px}
+  #toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  #toast img{width:54px;height:54px}
+  #toast small{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#7a5a4a}
+  #toast b{display:block;font-size:22px}
+
+  #dlg{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);
+    width:min(680px,94vw);min-height:104px;background:var(--paper);border:4px solid var(--edge);
+    box-shadow:0 6px 0 rgba(0,0,0,.35),inset 0 0 0 2px var(--paper2);padding:14px 18px 22px;display:none;cursor:pointer}
+  #dlg.on{display:block}
+  #dlg-name{position:absolute;top:-17px;left:14px;background:var(--edge);color:var(--paper);padding:3px 10px;
+    font-size:14px;font-weight:bold;letter-spacing:.04em}
+  #dlg-text{font-size:clamp(15px,2.3vmin + 6px,19px);line-height:1.5;font-weight:bold;white-space:pre-line}
+  #dlg.narr #dlg-text{font-weight:normal;font-style:italic}
+  #dlg-next{position:absolute;right:12px;bottom:4px;font-size:14px;color:#a2684a;animation:bob .7s infinite alternate}
+  @keyframes bob{from{transform:translateY(0)}to{transform:translateY(4px)}}
+
+  #card{position:absolute;inset:0;background:var(--night);color:#fff;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;gap:14px;opacity:0;pointer-events:none;
+    transition:opacity .6s linear;padding:24px}
+  #card.on{opacity:1}
+  #card-t{font-size:clamp(24px,5vmin + 8px,44px);font-weight:bold;letter-spacing:.04em;color:var(--gold)}
+  #card-s{font-size:clamp(14px,2vmin + 6px,20px);color:#c0cbdc}
+
+  #panel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(24,20,37,.72);padding:16px}
+  #panel.on{display:flex}
+  .sheet{background:var(--paper);border:4px solid var(--edge);box-shadow:0 6px 0 rgba(0,0,0,.35);
+    width:min(560px,94vw);max-height:88vh;overflow:auto;padding:18px 20px;font-size:16px;line-height:1.55;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+  .sheet h2{margin:0 0 10px;font-size:20px}
+  .tap{margin-top:12px;text-align:center;font-size:12px;color:#a2684a;letter-spacing:.08em;text-transform:uppercase}
+
+  /* gradebook */
+  .gb{width:100%;border-collapse:collapse}
+  .gb td{border-bottom:2px dotted #b9a27a;padding:5px 4px}
+  .gb td:last-child{text-align:right;font-weight:bold;font-size:20px;color:#a22633;width:3em}
+  .gb tr{opacity:0;transition:opacity .4s}
+  .gb tr.on{opacity:1}
+
+  /* phone */
+  .phone{width:min(330px,88vw);background:#111522;border:4px solid #000;border-radius:26px;padding:14px 12px 18px;
+    box-shadow:0 8px 0 rgba(0,0,0,.4);color:#fff}
+  .phone .bar{display:flex;align-items:center;gap:8px;padding:4px 6px 10px;border-bottom:1px solid #2a3350;font-size:14px}
+  .phone .bar i{width:26px;height:26px;border-radius:50%;background:#2ce8f5;display:inline-block}
+  .chat{display:flex;flex-direction:column;gap:9px;padding:12px 4px;min-height:230px}
+  .bub{max-width:76%;padding:9px 11px;border-radius:14px;opacity:0;transform:translateY(8px);transition:all .35s}
+  .bub.on{opacity:1;transform:none}
+  .bub.them{align-self:flex-start;background:#2a3350}
+  .bub.me{align-self:flex-end;background:#3e8948}
+  .bub svg{display:block}
+  .map{position:relative;width:100%;aspect-ratio:160/68;background:#124e89;border:3px solid var(--edge);overflow:hidden}
+  .map canvas{width:100%;height:100%;display:block}
+  .map-cap{display:flex;justify-content:space-between;font-size:13px;margin-top:8px;font-weight:bold}
+
+  /* letter */
+  .letter{font-size:clamp(14px,1.2vmin + 8px,17px);line-height:1.55;white-space:pre-line}
+  .letter .sig{margin-top:14px;text-align:right;font-weight:bold}
+  .hb{font-size:clamp(22px,4vmin + 8px,36px);font-weight:bold;color:#a22633;text-align:center;margin:6px 0 12px}
+
+  /* title */
+  #title{position:absolute;inset:0;background:linear-gradient(#262b44,#3a4466 55%,#3e8948 55%,#265c42);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;color:#fff;padding:20px}
+  #title.off{display:none}
+  #title h1{margin:0;font-size:clamp(34px,9vmin,72px);letter-spacing:.12em;color:var(--gold);
+    text-shadow:0 4px 0 #a22633,0 8px 0 rgba(0,0,0,.35)}
+  #title p{margin:0;color:#c0cbdc;font-size:clamp(13px,2vmin + 5px,18px)}
+  #title canvas{width:min(288px,70vw);height:auto}
+  .btn{font-family:var(--font);font-weight:bold;font-size:18px;padding:11px 26px;background:var(--gold);color:var(--ink);
+    border:4px solid var(--edge);box-shadow:0 5px 0 rgba(0,0,0,.4);cursor:pointer;touch-action:manipulation}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.4)}
+  .btn.alt{background:var(--paper)}
+  .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+  #lang{display:flex;gap:0}
+  #lang button{font-family:var(--font);font-weight:bold;font-size:14px;padding:7px 14px;background:transparent;color:#c0cbdc;
+    border:2px solid #c0cbdc;cursor:pointer}
+  #lang button.sel{background:#c0cbdc;color:var(--night)}
+  #hint{font-size:12px;color:#8b9bb4}
+
+  #mute{position:absolute;right:calc(env(safe-area-inset-right,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 8px);
+    width:34px;height:34px;font-size:17px;background:rgba(24,20,37,.7);color:#fff;border:2px solid rgba(255,255,255,.3);cursor:pointer;font-family:var(--font)}
+  #mute.off{opacity:.45;text-decoration:line-through}
+
+  #act{position:absolute;right:calc(env(safe-area-inset-right,0px) + 22px);bottom:calc(env(safe-area-inset-bottom,0px) + 34px);
+    width:78px;height:78px;border-radius:50%;background:rgba(254,174,52,.85);border:4px solid var(--edge);
+    font-size:30px;font-weight:bold;color:var(--ink);display:none;font-family:var(--font);touch-action:none}
+  #act.hot{animation:pulse .6s infinite alternate}
+  @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.12)}}
+  body.touch #act{display:block}
+  body.modal #act{display:none}
+  #stick{position:absolute;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;border:3px solid rgba(255,255,255,.45);
+    background:rgba(255,255,255,.08);display:none;pointer-events:none}
+  #knob{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.6)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="game"></canvas>
+  <div id="fade"></div>
+  <div id="obj"></div>
+  <div id="stick"><div id="knob"></div></div>
+  <button id="act" aria-label="Action">!</button>
+  <div id="toast"></div>
+  <div id="dlg"><div id="dlg-name"></div><div id="dlg-text"></div><div id="dlg-next">▼</div></div>
+  <div id="panel"></div>
+  <div id="card"><div id="card-t"></div><div id="card-s"></div></div>
+  <button id="mute" aria-label="Sound">♪</button>
+  <div id="title">
+    <canvas id="title-art" class="px" width="96" height="40"></canvas>
+    <h1 id="title-h"></h1>
+    <p id="title-p"></p>
+    <div id="lang"><button data-l="en">English</button><button data-l="ru">Русский</button></div>
+    <div class="row">
+      <button class="btn" id="btn-start"></button>
+      <button class="btn alt" id="btn-cont" style="display:none"></button>
+    </div>
+    <div id="hint"></div>
+  </div>
+</div>
+<script src="js/art.js?v=11"></script>
+<script src="js/audio.js?v=11"></script>
+<script src="js/engine.js?v=11"></script>
+<script src="js/ch1.js?v=11"></script>
+<script src="js/ch2.js?v=11"></script>
+<script src="js/ch3.js?v=11"></script>
+<script src="js/ch4.js?v=11"></script>
+<script src="js/ch5.js?v=11"></script>
+<script src="js/ch6.js?v=11"></script>
+<script src="js/main.js?v=11"></script>
+</body>
+</html>
