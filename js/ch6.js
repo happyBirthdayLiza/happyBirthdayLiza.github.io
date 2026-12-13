@@ -48,8 +48,8 @@ G.addText({
   'c6.duck': ['Dadong. Peking duck.', '«Дадун». Утка по-пекински.'],
   'c6.duck2':['You loved the food in China. This most of all.', 'Тебе очень понравилась китайская еда. А это больше всего.'],
   'c6.dis':  ['Shanghai. Disneyland, and the castle.', 'Шанхай. Диснейленд и тот самый замок.'],
-  'c6.ph1':  ['I took your photo in front of it. It was not a good one. It never is.', 'Я сфотографировал тебя на его фоне. Вышло так себе. Как всегда.'],
-  'c6.ph2':  ['You told me off for it, laughing. I am still practising.', 'Ты меня за это отчитала, смеясь. Я всё ещё учусь.'],
+  'c6.ph1':  ["I took your photo in front of the castle. It wasn't a particularly good one. Still working on it.", 'Я сфотографировал тебя на фоне замка. Вышло не особенно удачно. Всё ещё работаю над этим.'],
+  'c6.ph2':  ['You told me off for it, laughing.', 'Ты меня за это отчитала, смеясь.'],
   'c6.chips1':['You love chips. So I brought you five bags.', 'Ты любишь чипсы. И я привёз тебе пять пачек.'],
   'c6.case0':['Your suitcase. Already full.', 'Твой чемодан. Уже полный.'],
   'c6.case1':['Five bags of chips, one full suitcase. Push!', 'Пять пачек чипсов, один полный чемодан. Дави!'],
@@ -184,10 +184,10 @@ G.scenes.china = {
   build(m){
     const f=F();
     m.rect(0,7,48,2,'redpave');
-    m.obj('wizard',2,6,{ hint:!f.hp, interact: async e=>{ if(F().hp) return; F().hp=1; e.hint=false; await G.say(['c6.hp','c6.hp2']); await cnCheck(); } });
+    m.obj('wizard',2,6,{ hint:!f.hp, interact: async e=>{ if(F().hp) return; F().hp=1; e.hint=false; await G.say(['c6.hp','c6.hp2']); await photo(); await cnCheck(); } });
     m.obj('shop',13,6);
     m.obj('ducktable',14.2,7,{ dy:8, hint:!f.duck, interact: async e=>{ if(F().duck) return; F().duck=1; e.hint=false; G.emote(G.player,'heart',1500); await G.say(['c6.duck','c6.duck2']); await cnCheck(); } });
-    m.obj('fairy',24,6,{ hint:!f.dis, interact: async e=>{ if(F().dis) return; F().dis=1; e.hint=false; await G.say('c6.dis'); await photo(); await cnCheck(); } });
+    m.obj('fairy',24,6,{ hint:!f.dis, interact: async e=>{ if(F().dis) return; F().dis=1; e.hint=false; await G.say('c6.dis'); await cnCheck(); } });
     [0.6,8.4,11.6,18.2,22.4,30.4,34,45].forEach(x=>m.obj('lantern',x,6,{dy:4}));
     [[9.6,5],[19.6,5],[32,5],[36,4.6],[41,5],[44.5,4.8],[7,11.3],[21,11.3],[33,11.5],[46,11.2]].forEach(p=>m.obj('ginkgo',p[0],p[1]));
     m.obj('bench',39.5,6,{dy:2});
