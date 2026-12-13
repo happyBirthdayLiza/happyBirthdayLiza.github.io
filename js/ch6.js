@@ -49,7 +49,7 @@ G.addText({
   'c6.duck2':['You loved the food in China. This most of all.', 'Тебе очень понравилась китайская еда. А это больше всего.'],
   'c6.dis':  ['Shanghai. Disneyland, and the castle.', 'Шанхай. Диснейленд и тот самый замок.'],
   'c6.ph1':  ["I took your photo in front of the castle. It wasn't a particularly good one. Still working on it.", 'Я сфотографировал тебя на фоне замка. Вышло не особенно удачно. Всё ещё работаю над этим.'],
-  'c6.ph2':  ['You told me off for it, laughing.', 'Ты меня за это отчитала, смеясь.'],
+  'c6.ph2':  ['You chided me gently. I deserved it, ha.', 'Ты мягко меня пожурила. Заслужил, ха.'],
   'c6.chips1':['You love chips. So I brought you five bags.', 'Ты любишь чипсы. И я привёз тебе пять пачек.'],
   'c6.case0':['Your suitcase. Already full.', 'Твой чемодан. Уже полный.'],
   'c6.case1':['Five bags of chips, one full suitcase. Push!', 'Пять пачек чипсов, один полный чемодан. Дави!'],
