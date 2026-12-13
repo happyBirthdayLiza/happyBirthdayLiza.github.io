@@ -207,15 +207,20 @@ function pushGame(){ return new Promise(res=>{ if(G.fast){ res(); return; } let 
 async function suitcase(e){
   const f=F(); if(f.case) return;
   if((f.chips||0)<5){ await G.say('c6.case0'); return; }
-  await G.say('c6.case1'); G.objective(G.T('c6.push')+' 0/5');
+  await G.say('c6.case1');
+  // he comes to stand right beside her while she packs
+  const p=G.player, hm=G.ent('him');
+  if(hm){ G.unfollow(hm); const side=hm.x<p.x?-1:1; await G.walk(hm,p.x+side*13,p.y,70); hm.moving=false; hm.dir=p.dir; }
+  G.objective(G.T('c6.push')+' 0/5');
   await pushGame();
   AU.sfx('pick'); e.hint=false; f.case=1; await G.wait(500);
   await G.say('c6.case2');
   const sc=G.ent('scale'); if(sc) sc.v={over:1}; AU.sfx('buzz'); G.shake(200); await G.wait(700);
   await G.say('c6.case2b');
   G.ents.push({type:'carryon',kind:'obj',def:A.obj.carryon,x:42.4*16,y:9*16}); AU.sfx('pick');
-  G.emote(G.player,'heart',1600); const him=G.ent('him'); if(him) G.emote(him,'heart',1600);
+  G.emote(p,'heart',1600); if(hm) G.emote(hm,'heart',1600);
   await G.say('c6.case3');
+  if(hm) G.follow(hm);
   await cnCheck();
 }
 

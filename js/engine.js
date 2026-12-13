@@ -115,7 +115,7 @@ function builder(sc){
     set(x,y,t){ if(x>=0&&y>=0&&x<sc.w&&y<sc.h) tiles[y*sc.w+x]=t; },
     fill(t){ tiles.fill(t); },
     rect(x,y,w,h,t){ for(let j=y;j<y+h;j++) for(let i=x;i<x+w;i++) m.set(i,j,t); },
-    obj(type,tx,ty,o){ const d=A.obj[type]; const e=Object.assign({type,kind:'obj',def:d,x:tx*16,y:(ty+1)*16},o||{}); if(e.dx){ e.x+=e.dx; } if(e.dy){ e.y+=e.dy; } G.ents.push(e); return e; },
+    obj(type,tx,ty,o){ const d=A.obj[type]; const e=Object.assign({type,kind:'obj',def:d,x:tx*16,y:(ty+1)*16},o||{}); if(e.dx){ e.x+=e.dx; } if(e.dy){ e.y+=e.dy; } if(!d){ console.error('missing art for object: '+type); return e; } G.ents.push(e); return e; },
     npc(id,look,tx,ty,o){ const e=Object.assign({id,kind:'person',look:A.looks[look],x:tx*16+8,y:ty*16+12,dir:0,solid:true},o||{}); G.ents.push(e); return e; },
     dog(id,tx,ty,o){ const e=Object.assign({id,kind:'dog',x:tx*16+8,y:ty*16+12},o||{}); G.ents.push(e); return e; },
     zone(tx,ty,tw,th,fn,o){ const z=Object.assign({x0:tx*16,y0:ty*16,x1:(tx+tw)*16,y1:(ty+th)*16,fn},o||{}); G.zones.push(z); return z; },
